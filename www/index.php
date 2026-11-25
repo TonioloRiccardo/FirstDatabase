@@ -42,7 +42,7 @@
             $ristoranti = $query->fetchAll(PDO::FETCH_ASSOC);
 
             foreach($ristoranti as $ristorante) {
-                echo "<p>{$ristorante['nome']} - {$ristorante['citta']} - {$ristorante['via']} - {$ristorante['civico']}</p>";
+                echo "<li>{$ristorante['nome']} - {$ristorante['citta']} {$ristorante['via']} {$ristorante['civico']}</li>";
             }
         ?>
     </div>
