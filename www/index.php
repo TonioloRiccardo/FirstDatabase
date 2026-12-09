@@ -31,15 +31,51 @@
         </form>
     </div>
     <br>
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <h3>Cerca:</h3>
+        <form action="index.php" method="post">
+            <input type="text" name="search">
+            <select name="filter">
+                <option value="nome">Nome</option>
+                <option value="citta">Città</option>
+            </select>
+            <input type="submit" value="Cerca">
+        </form>
+    </div>
+    <br>
     <div>
         <?php 
-            $sql = "SELECT * FROM ristoranti";
-            $query = $pdo->query($sql);
-            $ristoranti = Ristorante::mapRistoranti($query->fetchAll(PDO::FETCH_ASSOC));
+            $ristoranti = [];
 
-            foreach($ristoranti as $ristorante) {
-                echo "<li>{$ristorante->getNome()} - {$ristorante->getCitta()} {$ristorante->getVia()} {$ristorante->getCivico()}</li>";
+            if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['search']) && $_POST['search'] !== '') {
+                $search = $_POST['search'];
+                $filter = $_POST['filter'];
+
+                if($filter === 'nome') {
+                    $sql = "SELECT * FROM ristoranti WHERE nome LIKE ?";
+                } else {
+                    $sql = "SELECT * FROM ristoranti WHERE citta LIKE ?";
+                }
+
+                $query = $pdo->prepare($sql);
+                $query->execute(["%$search%"]);
+                $ristoranti = Ristorante::mapRistoranti($query->fetchAll(PDO::FETCH_ASSOC));
             }
+            else {
+                $sql = "SELECT * FROM ristoranti";
+                $query = $pdo->prepare($sql);
+                $query->execute();
+                $ristoranti = Ristorante::mapRistoranti($query->fetchAll(PDO::FETCH_ASSOC));
+            }
+
+            if(count($ristoranti) > 0) {
+                foreach($ristoranti as $ristorante) {
+                    echo "<li>{$ristorante->getNome()} - {$ristorante->getCitta()} {$ristorante->getVia()} {$ristorante->getCivico()}</li>";
+                }
+            } else {
+                echo "Nessun ristorante trovato.";
+            }
+
         ?>
     </div>
 </body>
