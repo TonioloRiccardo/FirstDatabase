@@ -1,7 +1,7 @@
 <?php 
     require_once 'ristorante.php';
     
-    if(isset($pdo)) {
+    if(!isset($pdo)) {
         $pdo = new PDO(
             "mysql:host=db;dbname=scuola",
             getenv("DB_USER"),
@@ -18,9 +18,10 @@
             $via = $_POST["via"];
             $civico = $_POST["civico"];
 
-            $sql = "SELECT * FROM ristoranti where id = ? LIMIT 1";
-            $query = $pdo->query($sql);
-            $modRistorante = Ristorante::mapRistoranti($query->fetchAll(PDO::FETCH_ASSOC, [$id]));
+            $sql = "SELECT * FROM ristoranti WHERE id = ? LIMIT 1"; 
+            $stmt = $pdo->prepare($sql); 
+            $stmt->execute([$id]);
+            $modRistorante = Ristorante::mapRistoranti($stmt->fetchAll(PDO::FETCH_ASSOC)); 
 
             $finalNme = $nome != "" ? $nome : $modRistorante[0]->getNome();
             $finalCitta = $citta != "" ? $citta : $modRistorante[0]->getCitta();
@@ -32,6 +33,7 @@
             $query->execute([$finalNme, $finalCitta, $finalVia, $finalCivico, $id]);
 
             $_POST["modify"] = "false";
+            $id = null;
         }
         else {
             $id = $_POST["id"];
@@ -55,7 +57,6 @@
     </form>
     <br>
     <h2>Modifica un ristorante</h2>
-    <form action="modifica.php" method="post">
         <?php 
             $sql = "SELECT * FROM ristoranti";
             $query = $pdo->query($sql);
@@ -64,17 +65,21 @@
         <?php for($i = 0; $i < count($ristoranti); $i++): ?>
             <div style="display: flex; gap: 20px;">
                 <?php if($id != null && $id == $ristoranti[$i]->getId() && $_POST["modify"] == "false"): ?>
-                    <input type="hidden" name="modify" value="true">
-                    <input type="hidden" name="id" value="<?php echo $ristoranti[$i]->getId(); ?>">
-                    <input type="text" name="nome" placeholder="<?php echo $ristoranti[$i]->getNome(); ?>">
-                    <input type="text" name="citta" placeholder="<?php echo $ristoranti[$i]->getCitta(); ?>">
-                    <input type="text" name="via" placeholder="<?php echo $ristoranti[$i]->getVia(); ?>">
-                    <input type="number" name="civico" placeholder="<?php echo $ristoranti[$i]->getCivico(); ?>">
-                    <button type="submit">MODIFICA</button>
+                    <form action="modifica.php" method="post" style="display: flex; gap: 20px;">
+                        <input type="hidden" name="modify" value="true">
+                        <input type="hidden" name="id" value="<?php echo $ristoranti[$i]->getId(); ?>">
+                        <input type="text" name="nome" placeholder="<?php echo $ristoranti[$i]->getNome(); ?>">
+                        <input type="text" name="citta" placeholder="<?php echo $ristoranti[$i]->getCitta(); ?>">
+                        <input type="text" name="via" placeholder="<?php echo $ristoranti[$i]->getVia(); ?>">
+                        <input type="number" name="civico" placeholder="<?php echo $ristoranti[$i]->getCivico(); ?>">
+                        <button type="submit">MODIFICA</button>
+                    </form>
                 <?php else: ?>
-                    <?php echo "<li>{$ristoranti[$i]->getNome()} - {$ristoranti[$i]->getCitta()} {$ristoranti[$i]->getVia()} {$ristoranti[$i]->getCivico()}</li>"; ?>
-                    <input type="hidden" name="modify" value="false">
-                    <button type="submit" name="id" value="<?php echo $ristoranti[$i]->getId(); ?>">Modifica</button>
+                    <form action="modifica.php" method="post" style="display: flex; gap: 20px;">
+                        <?php echo "<li>{$ristoranti[$i]->getNome()} - {$ristoranti[$i]->getCitta()} {$ristoranti[$i]->getVia()} {$ristoranti[$i]->getCivico()}</li>"; ?>
+                        <input type="hidden" name="modify" value="false">
+                        <button type="submit" name="id" value="<?php echo $ristoranti[$i]->getId(); ?>">Modifica</button>
+                    </form> 
                 <?php endif; ?>
             </div>
         <?php endfor; ?>
